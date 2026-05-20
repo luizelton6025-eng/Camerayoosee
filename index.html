@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Câmera IP Moderno</title>
+    <style>
+        :root {
+            --primary-color: #3f51b5; /* Azul índigo moderno */
+            --bg-color: #f5f5f5; /* Cinza claro suave */
+            --card-bg: #ffffff; /* Branco puro para os cartões */
+            --text-color: #333333; /* Cinza escuro para o texto */
+            --border-color: #e0e0e0; /* Cinza claríssimo para bordas */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            width: 100%;
+            background-color: var(--card-bg);
+            padding: 20px 0;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .video-container {
+            width: 100%;
+            max-width: 600px;
+            aspect-ratio: 16 / 9;
+            background-color: #000;
+            margin-top: 20px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .video-container iframe, .video-container video {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .placeholder-text {
+            position: absolute;
+            color: #888;
+            text-align: center;
+            font-size: 1rem;
+            padding: 20px;
+        }
+
+        .controls-container {
+            flex: 1;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        /* Direcionais PTZ (Mover Câmera) */
+        .ptz-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            grid-template-rows: repeat(3, 80px);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-ptz {
+            background-color: var(--card-bg);
+            color: var(--primary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            font-size: 2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-ptz:hover {
+            background-color: #f0f0f0;
+        }
+
+        .btn-ptz:active {
+            background-color: #e0e0e0;
+            transform: scale(0.95);
+            box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .center-hole {
+            border: none;
+            background: transparent;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        /* Ícones SVG para os botões PTZ */
+        .icon {
+            width: 30px;
+            height: 30px;
+            fill: currentColor;
+        }
+
+        /* Configurações */
+        .config-panel {
+            width: 100%;
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-sizing: border-box;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-save:hover {
+            background-color: #303f9f;
+        }
+    </style>
+</head>
+<body>
+
+    <header>Controle de Câmera IP Moderno</header>
+
+    <div class="video-container">
+        <iframe id="videoStream" src="" allowfullscreen></iframe>
+        <div id="placeholder" class="placeholder-text">
+            Insira o endereço IP/Stream da câmera abaixo para conectar.
+        </div>
+    </div>
+
+    <div class="controls-container">
+        <div class="ptz-pad">
+            <button class="btn-ptz center-hole"></button>
+            <button class="btn-ptz" onclick="controlar('UP')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5z"></path></svg>
+            </button>
+            <button class="btn-ptz center-hole"></button>
+
+            <button class="btn-ptz" onclick="controlar('LEFT')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"></path></svg>
+            </button>
+            <button class="btn-ptz" style="font-size: 1rem; background: #f0f0f0;" onclick="controlar('CENTER')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+            </button>
+            <button class="btn-ptz" onclick="controlar('RIGHT')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"></path></svg>
+            </button>
+
+            <button class="btn-ptz center-hole"></button>
+            <button class="btn-ptz" onclick="controlar('DOWN')">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+            </button>
+            <button class="btn-ptz center-hole"></button>
+        </div>
+
+        <div class="config-panel">
+            <div class="input-group">
+                <label for="cameraIp">IP da Câmera ou Link do Stream (HTTP/M3U8):</label>
+                <input type="text" id="cameraIp" placeholder="Ex: http://192.168.1.50:8080/stream">
+            </div>
+            <button class="btn-save" onclick="conectarCamera()">Conectar Câmera</button>
+        </div>
+    </div>
+
+    <script>
+        // Função para carregar o vídeo na tela
+        function conectarCamera() {
+            const url = document.getElementById('cameraIp').value;
+            const iframe = document.getElementById('videoStream');
+            const placeholder = document.getElementById('placeholder');
+
+            if(url) {
+                iframe.src = url;
+                placeholder.style.display = 'none';
+                localStorage.setItem('camera_url', url); // Salva para não ter que digitar sempre
+            } else {
+                alert('Por favor, digite um endereço válido.');
+            }
+        }
+
+        // Função para enviar os comandos de movimento
+        function controlar(direcao) {
+            const cameraIp = document.getElementById('cameraIp').value;
+            console.log("Movendo câmera para: " + direcao);
+            
+            // ATENÇÃO: Para funcionar o movimento real, sua câmera precisa aceitar comandos HTTP CGI/ONVIF
+            // Exemplo de requisição que o botão faz por trás dos panos:
+            /*
+            fetch(`http://${cameraIp}/cgi-bin/ptz.cgi?action=move&direction=${direcao}`)
+                .catch(err => console.log('Comando enviado (Ignore erro de CORS se funcionar)'));
+            */
+        }
+
+        // Recupera a última câmera salva ao abrir o app
+        window.onload = function() {
+            const salva = localStorage.getItem('camera_url');
+            if(salva) {
+                document.getElementById('cameraIp').value = salva;
+                conectarCamera();
+            }
+        }
+    </script>
+</body>
+</html>
